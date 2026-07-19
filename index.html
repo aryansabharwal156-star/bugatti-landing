@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bugatti - Luxury Redefined</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .overlay {
+            position: relative;
+            z-index: 1;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, transparent 100%);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #fff 0%, #d4a853 50%, #fff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: #d4a853;
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after { width: 100%; }
+        .nav-links a:hover { color: #d4a853; }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 0 5%;
+            padding-top: 80px;
+        }
+
+        .hero-content { max-width: 700px; }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border: 1px solid rgba(212, 168, 83, 0.4);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #d4a853;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, #d4a853, #f5d68a, #d4a853);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 2.5rem;
+            max-width: 500px;
+        }
+
+        .btn-group { display: flex; gap: 1rem; }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 4px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4a853, #b8892e);
+            color: #fff;
+            box-shadow: 0 4px 30px rgba(212, 168, 83, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 40px rgba(212, 168, 83, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-outline:hover {
+            border-color: #d4a853;
+            color: #d4a853;
+            transform: translateY(-3px);
+        }
+
+        .models-section {
+            padding: 6rem 5%;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-header h2 span { color: #d4a853; }
+        .section-header p { color: rgba(255,255,255,0.6); }
+
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .model-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.5s;
+        }
+
+        .model-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(212,168,83,0.3);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .model-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .model-info { padding: 1.5rem 1.5rem 2rem; }
+
+        .model-badge {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            background: rgba(212,168,83,0.15);
+            border: 1px solid rgba(212,168,83,0.3);
+            border-radius: 50px;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            color: #d4a853;
+            margin-bottom: 0.8rem;
+        }
+
+        .model-info h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .model-engine {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 1rem;
+        }
+
+        .model-specs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .model-specs span {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .model-specs strong {
+            display: block;
+            color: #fff;
+            font-size: 0.9rem;
+            margin-top: 0.1rem;
+        }
+
+        .model-price {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            color: #d4a853;
+            margin: 1rem 0 0.8rem;
+        }
+
+        .model-btn {
+            padding: 0.7rem 1.8rem;
+            border: 1px solid rgba(212,168,83,0.4);
+            border-radius: 4px;
+            background: transparent;
+            color: #d4a853;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .model-btn:hover {
+            background: #d4a853;
+            color: #000;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            padding: 5rem 5%;
+            max-width: 1300px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .stat-item { text-align: center; }
+
+        .stat-item .number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #d4a853;
+        }
+
+        .stat-item .label {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 5%;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.3);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.8rem; }
+            .nav-links { display: none; }
+            .stats-section { grid-template-columns: repeat(2, 1fr); }
+            .models-grid { grid-template-columns: 1fr; }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .scroll-indicator span {
+            display: block;
+            width: 20px;
+            height: 20px;
+            border-right: 2px solid rgba(255,255,255,0.4);
+            border-bottom: 2px solid rgba(255,255,255,0.4);
+            transform: rotate(45deg);
+            animation: scrollDown 2s infinite;
+            margin: -10px;
+        }
+
+        @keyframes scrollDown {
+            0% { opacity: 0; transform: rotate(45deg) translate(-10px, -10px); }
+            50% { opacity: 1; }
+            100% { opacity: 0; transform: rotate(45deg) translate(10px, 10px); }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">Bugatti</div>
+        <ul class="nav-links">
+            <li><a href="#models">Models</a></li>
+            <li><a href="#heritage">Heritage</a></li>
+            <li><a href="#innovation">Innovation</a></li>
+        </ul>
+    </nav>
+
+    <div id="canvas-container"></div>
+
+    <div class="overlay">
+        <section class="hero">
+            <div class="hero-content">
+                <div class="hero-badge">Since 1909</div>
+                <h1>Art of<br><span>Performance</span></h1>
+                <p>For over a century, Bugatti has defined the pinnacle of automotive excellence. From the groundbreaking Veyron to the hybrid V16 Tourbillon — each model is a masterpiece of engineering, artistry, and speed.</p>
+                <div class="btn-group">
+                    <a href="#models" class="btn btn-primary">Explore Models</a>
+                    <a href="#heritage" class="btn btn-outline">Our Heritage</a>
+                </div>
+            </div>
+            <div class="scroll-indicator">
+                <span></span>
+                <span></span>
+            </div>
+        </section>
+
+        <section class="models-section" id="models">
+            <div class="section-header">
+                <h2>The <span>Collection</span></h2>
+                <p>Every Bugatti model represents the ultimate expression of luxury and power</p>
+            </div>
+            <div class="models-grid">
+
+                <div class="model-card" data-color="#0a1628">
+                    <img class="model-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/2017_Bugatti_Chiron.jpg/1280px-2017_Bugatti_Chiron.jpg" alt="Bugatti Chiron" loading="lazy">
+                    <div class="model-info">
+                        <div class="model-badge">Hyper Sports Car</div>
+                        <h3>Chiron</h3>
+                        <div class="model-engine">8.0L Quad-Turbo W16</div>
+                        <div class="model-specs">
+                            <span>Horsepower<strong>1,479 hp</strong></span>
+                            <span>Torque<strong>1,180 lb-ft</strong></span>
+                            <span>0-60 mph<strong>2.4 s</strong></span>
+                            <span>Top Speed<strong>261 mph</strong></span>
+                        </div>
+                        <div class="model-price">From $3,000,000</div>
+                        <button class="model-btn">Configure</button>
+                    </div>
+                </div>
+
+                <div class="model-card" data-color="#1a0a0a">
+                    <img class="model-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/2024_Bugatti_Bolide_4.jpg/1280px-2024_Bugatti_Bolide_4.jpg" alt="Bugatti Bolide" loading="lazy">
+                    <div class="model-info">
+                        <div class="model-badge">Track Hypercar</div>
+                        <h3>Bolide</h3>
+                        <div class="model-engine">8.0L Quad-Turbo W16</div>
+                        <div class="model-specs">
+                            <span>Horsepower<strong>1,578 hp</strong></span>
+                            <span>Torque<strong>1,180 lb-ft</strong></span>
+                            <span>0-60 mph<strong>2.2 s</strong></span>
+                            <span>Top Speed<strong>236 mph</strong></span>
+                        </div>
+                        <div class="model-price">From $4,700,000</div>
+                        <button class="model-btn">Configure</button>
+                    </div>
+                </div>
+
+                <div class="model-card" data-color="#0a1a14">
+                    <img class="model-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Bugatti_W16_Mistral_Genf_2023_1.jpg/1280px-Bugatti_W16_Mistral_Genf_2023_1.jpg" alt="Bugatti Mistral" loading="lazy">
+                    <div class="model-info">
+                        <div class="model-badge">Open-Top Roadster</div>
+                        <h3>W16 Mistral</h3>
+                        <div class="model-engine">8.0L Quad-Turbo W16</div>
+                        <div class="model-specs">
+                            <span>Horsepower<strong>1,578 hp</strong></span>
+                            <span>Torque<strong>1,180 lb-ft</strong></span>
+                            <span>0-60 mph<strong>2.5 s</strong></span>
+                            <span>Top Speed<strong>282 mph</strong></span>
+                        </div>
+                        <div class="model-price">From $5,000,000</div>
+                        <button class="model-btn">Configure</button>
+                    </div>
+                </div>
+
+                <div class="model-card" data-color="#0a0a1a">
+                    <img class="model-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Bugatti_Tourbillon_Genf_2025_1.jpg/1280px-Bugatti_Tourbillon_Genf_2025_1.jpg" alt="Bugatti Tourbillon" loading="lazy">
+                    <div class="model-info">
+                        <div class="model-badge">Hybrid V16 Hypercar</div>
+                        <h3>Tourbillon</h3>
+                        <div class="model-engine">8.3L V16 Hybrid + 3 E-Motors</div>
+                        <div class="model-specs">
+                            <span>Horsepower<strong>1,800 hp</strong></span>
+                            <span>Torque<strong>2,300 Nm</strong></span>
+                            <span>0-60 mph<strong>2.0 s</strong></span>
+                            <span>Top Speed<strong>276 mph</strong></span>
+                        </div>
+                        <div class="model-price">From $4,100,000</div>
+                        <button class="model-btn">Configure</button>
+                    </div>
+                </div>
+
+                <div class="model-card" data-color="#1a1410">
+                    <img class="model-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Bugatti_Veyron_16.4_%E2%80%93_Frontansicht%2C_15._April_2012%2C_D%C3%BCsseldorf.jpg/1280px-Bugatti_Veyron_16.4_%E2%80%93_Frontansicht%2C_15._April_2012%2C_D%C3%BCsseldorf.jpg" alt="Bugatti Veyron" loading="lazy">
+                    <div class="model-info">
+                        <div class="model-badge">Legendary Icon</div>
+                        <h3>Veyron 16.4</h3>
+                        <div class="model-engine">8.0L Quad-Turbo W16</div>
+                        <div class="model-specs">
+                            <span>Horsepower<strong>1,001 hp</strong></span>
+                            <span>Torque<strong>923 lb-ft</strong></span>
+                            <span>0-60 mph<strong>2.5 s</strong></span>
+                            <span>Top Speed<strong>253 mph</strong></span>
+                        </div>
+                        <div class="model-price">From $1,700,000</div>
+                        <button class="model-btn">Configure</button>
+                    </div>
+                </div>
+
+                <div class="model-card" data-color="#1a0a14">
+                    <img class="model-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/2020_Bugatti_Divo.jpg/1280px-2020_Bugatti_Divo.jpg" alt="Bugatti Divo" loading="lazy">
+                    <div class="model-info">
+                        <div class="model-badge">Track-Focused</div>
+                        <h3>Divo</h3>
+                        <div class="model-engine">8.0L Quad-Turbo W16</div>
+                        <div class="model-specs">
+                            <span>Horsepower<strong>1,479 hp</strong></span>
+                            <span>Torque<strong>1,180 lb-ft</strong></span>
+                            <span>0-60 mph<strong>2.4 s</strong></span>
+                            <span>Top Speed<strong>236 mph</strong></span>
+                        </div>
+                        <div class="model-price">From $5,800,000</div>
+                        <button class="model-btn">Configure</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="stats-section" id="heritage">
+            <div class="stat-item">
+                <div class="number">1909</div>
+                <div class="label">Founded by Ettore</div>
+            </div>
+            <div class="stat-item">
+                <div class="number">500</div>
+                <div class="label">Chiron Units Built</div>
+            </div>
+            <div class="stat-item">
+                <div class="number">304</div>
+                <div class="label">mph World Record</div>
+            </div>
+            <div class="stat-item">
+                <div class="number">8.0L</div>
+                <div class="label">W16 Engine Legacy</div>
+            </div>
+        </section>
+
+        <footer>
+            &copy; 2026 Bugatti Automobiles. This is a demo showcase. Images via Wikimedia Commons.
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x0a0a0a, 0.035);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 8;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.5;
+        container.appendChild(renderer.domElement);
+
+        const particleCount = 2000;
+        const positions = new Float32Array(particleCount * 3);
+        const sizes = new Float32Array(particleCount);
+
+        for (let i = 0; i < particleCount; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 50;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 30;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 30 - 10;
+            sizes[i] = Math.random() * 0.1 + 0.02;
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+        const material = new THREE.PointsMaterial({
+            color: 0xd4a853,
+            size: 0.04,
+            transparent: true,
+            opacity: 0.6,
+            blending: THREE.AdditiveBlending,
+            sizeAttenuation: true,
+        });
+
+        const particles = new THREE.Points(geometry, material);
+        scene.add(particles);
+
+        const ringGeo = new THREE.TorusGeometry(2.2, 0.02, 32, 64);
+        const ringMat = new THREE.MeshBasicMaterial({
+            color: 0xd4a853,
+            transparent: true,
+            opacity: 0.15,
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 3;
+        scene.add(ring);
+
+        const ring2 = new THREE.Mesh(
+            new THREE.TorusGeometry(2.6, 0.015, 32, 64),
+            new THREE.MeshBasicMaterial({ color: 0xd4a853, transparent: true, opacity: 0.1 })
+        );
+        ring2.rotation.x = -Math.PI / 4;
+        ring2.rotation.z = Math.PI / 6;
+        scene.add(ring2);
+
+        const innerRing = new THREE.Mesh(
+            new THREE.TorusGeometry(1.8, 0.01, 32, 64),
+            new THREE.MeshBasicMaterial({ color: 0xd4a853, transparent: true, opacity: 0.08 })
+        );
+        innerRing.rotation.y = Math.PI / 4;
+        innerRing.rotation.x = Math.PI / 2;
+        scene.add(innerRing);
+
+        const dummyCar = new THREE.Group();
+
+        const bodyGeo = new THREE.BoxGeometry(1.8, 0.2, 0.8);
+        const bodyMat = new THREE.MeshStandardMaterial({
+            color: 0x1a1a2e,
+            metalness: 0.8,
+            roughness: 0.2,
+        });
+        const body = new THREE.Mesh(bodyGeo, bodyMat);
+        body.position.y = -0.1;
+        dummyCar.add(body);
+
+        const cabinGeo = new THREE.BoxGeometry(0.8, 0.2, 0.7);
+        const cabinMat = new THREE.MeshStandardMaterial({
+            color: 0x222244,
+            metalness: 0.6,
+            roughness: 0.3,
+        });
+        const cabin = new THREE.Mesh(cabinGeo, cabinMat);
+        cabin.position.set(0.2, 0.15, 0);
+        dummyCar.add(cabin);
+
+        const hoodGeo = new THREE.BoxGeometry(0.6, 0.05, 0.5);
+        const hoodMat = new THREE.MeshStandardMaterial({
+            color: 0x1a1a2e,
+            metalness: 0.9,
+            roughness: 0.15,
+        });
+        const hood = new THREE.Mesh(hoodGeo, hoodMat);
+        hood.position.set(-0.7, 0.05, 0);
+        dummyCar.add(hood);
+
+        const wheelMat = new THREE.MeshStandardMaterial({
+            color: 0x111111,
+            metalness: 0.3,
+            roughness: 0.7,
+        });
+        const wheelPositions = [
+            [-0.6, -0.2, 0.45],
+            [0.6, -0.2, 0.45],
+            [-0.6, -0.2, -0.45],
+            [0.6, -0.2, -0.45],
+        ];
+        wheelPositions.forEach(pos => {
+            const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.08, 16), wheelMat);
+            wheel.rotation.x = Math.PI / 2;
+            wheel.position.set(pos[0], pos[1], pos[2]);
+            dummyCar.add(wheel);
+        });
+
+        const accentMat = new THREE.MeshStandardMaterial({
+            color: 0xd4a853,
+            metalness: 0.9,
+            roughness: 0.1,
+        });
+        const accent = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.02, 0.3), accentMat);
+        accent.position.set(-0.9, 0.0, 0);
+        dummyCar.add(accent);
+
+        const spoiler = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.02), accentMat);
+        spoiler.position.set(0.95, 0.2, 0);
+        dummyCar.add(spoiler);
+
+        dummyCar.scale.set(0.7, 0.7, 0.7);
+        dummyCar.position.y = 0.3;
+        scene.add(dummyCar);
+
+        const lightConfigs = [
+            { color: 0xd4a853, intensity: 3, distance: 15, pos: [-2, 3, 3] },
+            { color: 0x4466ff, intensity: 2, distance: 15, pos: [3, 2, -3] },
+            { color: 0xd4a853, intensity: 1.5, distance: 10, pos: [0, -1, 5] },
+        ];
+        lightConfigs.forEach(c => {
+            const light = new THREE.PointLight(c.color, c.intensity, c.distance);
+            light.position.set(c.pos[0], c.pos[1], c.pos[2]);
+            scene.add(light);
+        });
+
+        const ambientLight = new THREE.AmbientLight(0x222244, 0.3);
+        scene.add(ambientLight);
+
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetRotationX = 0;
+        let targetRotationY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        document.querySelectorAll('.model-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                const color = card.dataset.color || '#1a1a2e';
+                bodyMat.color.set(color);
+                cabinMat.color.set(color);
+                hoodMat.color.set(color);
+            });
+            card.addEventListener('mouseleave', () => {
+                bodyMat.color.set(0x1a1a2e);
+                cabinMat.color.set(0x222244);
+                hoodMat.color.set(0x1a1a2e);
+            });
+        });
+
+        let time = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.005;
+
+            targetRotationX += (mouseY * 0.3 - targetRotationX) * 0.05;
+            targetRotationY += (mouseX * 0.5 - targetRotationY) * 0.05;
+
+            dummyCar.rotation.y = targetRotationY + Math.sin(time * 0.5) * 0.1;
+            dummyCar.rotation.x = targetRotationX * 0.5;
+            dummyCar.position.y = 0.3 + Math.sin(time * 2) * 0.05;
+
+            ring.rotation.z += 0.003;
+            ring.rotation.y += 0.002;
+            ring2.rotation.x += 0.002;
+            ring2.rotation.z += 0.001;
+            innerRing.rotation.y += 0.004;
+            innerRing.rotation.x += 0.002;
+
+            particles.rotation.y += 0.0003;
+            particles.rotation.x += 0.0001;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', e => {
+                e.preventDefault();
+                const target = document.querySelector(anchor.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
